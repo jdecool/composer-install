@@ -1,0 +1,61 @@
+name: Rickub CI
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Describe the runner
+        run: |
+          cat /etc/os-release
+          id
+          command -v node && node --version || echo "no node"
+          env | grep -E '^(ImageOS|ACTIONS_CACHE_URL|ACTIONS_RESULTS_URL|ACTIONS_RUNTIME_URL|RUNNER_|RICKUB_)' | sed -E 's/(TOKEN[^=]*)=.*/\1=***/' | sort
+
+      - uses: jdecool/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Install Composer dependencies
+        uses: ./
+        with:
+          working-directory: tests/fixtures/with-lock-file
+
+      - name: Check the installation
+        run: test -f tests/fixtures/with-lock-file/vendor/autoload.php
+
+  # The official PHP images do not ship Node, which Rickub does not provide inside job containers either.
+  container:
+    runs-on: ubuntu-latest
+    container: php:8.5-cli
+    env:
+      COMPOSER_ALLOW_SUPERUSER: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Describe the runner
+        run: |
+          cat /etc/os-release
+          id
+          command -v node && node --version || echo "no node"
+          env | grep -E '^(ImageOS|ACTIONS_CACHE_URL|ACTIONS_RESULTS_URL|ACTIONS_RUNTIME_URL|RUNNER_|RICKUB_)' | sed -E 's/(TOKEN[^=]*)=.*/\1=***/' | sort
+
+      - name: Install Composer
+        run: |
+          curl -sSLf -o /usr/local/bin/install-php-extensions https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions
+          chmod +x /usr/local/bin/install-php-extensions
+          install-php-extensions zip @composer
+
+      - name: Install Composer dependencies
+        uses: ./
+        with:
+          working-directory: tests/fixtures/with-lock-file
+
+      - name: Check the installation
+        run: test -f tests/fixtures/with-lock-file/vendor/autoload.php
