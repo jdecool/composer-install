@@ -13,6 +13,16 @@
 
 ## About
 
+> [!NOTE]
+> This is a fork of [ramsey/composer-install](https://github.com/ramsey/composer-install) that also works on [Rickub](https://rickub.com) runners.
+> Use it with `uses: jdecool/composer-install@v4`; inputs, outputs and features are the same as upstream.
+>
+> Rickub provides no Node inside job containers (such as `container: php:8.5-cli`), which the Node-based `actions/cache` step needs, and it cannot skip that step because it ignores `if:` inside composite actions.
+> When Node is missing, the fork downloads a pinned and checksummed Node build so that the cache works there too.
+> Wherever Node is available, including GitHub-hosted runners, its behavior is unchanged.
+>
+> On Rickub, [jdecool/setup-php](https://github.com/jdecool/setup-php) sets up PHP and Composer outside job containers.
+
 ramsey/composer-install is a GitHub Action to streamline installation of
 Composer dependencies in workflows. It installs your Composer dependencies and
 caches them for improved build times.

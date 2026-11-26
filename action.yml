@@ -2,7 +2,7 @@ name: "Install PHP Dependencies with Composer"
 author: "Ben Ramsey"
 description: >-
   Installs and caches PHP dependencies with Composer, accepting arguments to
-  configure how and what to install.
+  configure how and what to install. Also compatible with Rickub runners.
 
 branding:
   icon: download
