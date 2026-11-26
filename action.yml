@@ -70,6 +70,11 @@ runs:
           "${{ steps.php.outputs.path }}" \
           "${{ inputs.composer-filename }}"
 
+    - name: "Provide Node to cache the dependencies"
+      if: steps.should-cache.outputs.do-cache == 1
+      shell: "bash"
+      run: "${GITHUB_ACTION_PATH}/bin/provide_node.sh"
+
     - name: "Determine cache key"
       id: "cache-key"
       if: steps.should-cache.outputs.do-cache == 1
